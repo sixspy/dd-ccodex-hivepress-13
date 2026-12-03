@@ -45,9 +45,9 @@
 
     <div class="card">
       <h2>桶批</h2>
-      <p class="muted">正式封存要求场次已结场；封存后才计入桶余量，并允许采样定级。</p>
+      <p class="muted">正式封存要求场次已结场；封存后才计入桶余量，并允许采样定级。蜂群列显示桶批来源场次的归属蜂群，跨群绑定已在开场闸拦截。</p>
       <table>
-        <thead><tr><th>桶批</th><th>场次</th><th>蜜桶</th><th>公斤</th><th>状态</th><th>操作</th></tr></thead>
+        <thead><tr><th>桶批</th><th>场次</th><th>蜂群</th><th>蜜桶</th><th>公斤</th><th>状态</th><th>操作</th></tr></thead>
         <tbody id="fills"></tbody>
       </table>
     </div>
@@ -82,6 +82,7 @@
           return `<tr>
             <td>${HP.escapeHtml(f.fill_code)}</td>
             <td>${HP.escapeHtml(f.session_code)}</td>
+            <td>${HP.escapeHtml(f.hive_code || "")}</td>
             <td>${HP.escapeHtml(f.drum_code)}</td>
             <td>${f.kg_filled}</td>
             <td>${HP.escapeHtml(f.status)}${f.is_shadow ? " · 影子" : ""}</td>

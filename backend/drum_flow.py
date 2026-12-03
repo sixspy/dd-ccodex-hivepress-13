@@ -37,27 +37,18 @@ def create_drum(
 
 
 def list_fills(conn, drum_id: int | None = None) -> list[dict]:
-    if drum_id is None:
-        return store.fetchall(
-            conn,
-            """
-            SELECT f.*, d.drum_code, s.session_code
-            FROM drum_fills f
-            JOIN drum_units d ON d.id=f.drum_id
-            JOIN extract_sessions s ON s.id=f.session_id
-            ORDER BY f.id DESC
-            """,
-        )
-    return store.fetchall(
-        conn,
-        """
-        SELECT f.*, d.drum_code, s.session_code
+    sql = """
+        SELECT f.*, d.drum_code, s.session_code, c.hive_code, c.id AS colony_pk
         FROM drum_fills f
         JOIN drum_units d ON d.id=f.drum_id
         JOIN extract_sessions s ON s.id=f.session_id
-        WHERE f.drum_id=?
-        ORDER BY f.id DESC
-        """,
+        JOIN colonies c ON c.id=s.colony_id
+    """
+    if drum_id is None:
+        return store.fetchall(conn, sql + " ORDER BY f.id DESC")
+    return store.fetchall(
+        conn,
+        sql + " WHERE f.drum_id=? ORDER BY f.id DESC",
         (drum_id,),
     )
 

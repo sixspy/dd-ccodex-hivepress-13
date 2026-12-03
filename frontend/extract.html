@@ -20,6 +20,7 @@
     <div class="card">
       <h2>开摇蜜场次</h2>
       <p class="muted">须先锁定群势，并接通蜂箱湿度计空桩。场次未结场前不可正式封桶。</p>
+      <p class="hero-note">他群继箱禁绑定本场次：归属校验与场次绑定同事务，跨群请求整笔拒写、正式关系零新增；同蜂群并发由绑定令牌串行化。</p>
       <div class="grid two">
         <div>
           <label>场次号</label><input id="session_code" placeholder="EX-2026-001" />
@@ -27,7 +28,7 @@
           <label>备注</label><input id="note" />
         </div>
         <div>
-          <label>继箱（按住 Ctrl 多选）</label>
+          <label>继箱（按住 Ctrl 多选；仅列本群在箱继箱）</label>
           <select id="super_ids" multiple size="6"></select>
         </div>
       </div>
@@ -37,7 +38,7 @@
     <div class="card">
       <h2>场次列表</h2>
       <table>
-        <thead><tr><th>场次</th><th>蜂群</th><th>状态</th><th>结场</th><th>操作</th></tr></thead>
+        <thead><tr><th>场次</th><th>蜂群</th><th>绑定继箱</th><th>状态</th><th>结场</th><th>操作</th></tr></thead>
         <tbody id="sessions"></tbody>
       </table>
     </div>
@@ -59,7 +60,7 @@
         (c) => `${c.hive_code} · 群势 ${c.strength_score}`
       );
       const cid = Number(document.getElementById("colony_id").value);
-      const opts = supers.filter((s) => s.colony_id === cid);
+      const opts = supers.filter((s) => s.colony_id === cid && s.status === "在箱");
       document.getElementById("super_ids").innerHTML = opts
         .map((s) => `<option value="${s.id}">${HP.escapeHtml(s.super_code)} · ${s.nectar_est_kg}kg</option>`)
         .join("");
@@ -68,9 +69,16 @@
           const close = s.closed
             ? HP.badge("已结场", "seal")
             : `<button data-close="${s.id}" type="button">结场</button>`;
+          const foreign = (s.foreign_super_codes || []).length
+            ? ` <span class="badge bad">外群:${HP.escapeHtml(s.foreign_super_codes.join(","))}</span>`
+            : "";
+          const bound = (s.super_codes || []).length
+            ? HP.escapeHtml(s.super_codes.join("、")) + foreign
+            : '<span class="muted">无绑定继箱</span>';
           return `<tr>
             <td>${HP.escapeHtml(s.session_code)}</td>
             <td>${HP.escapeHtml(s.hive_code)}</td>
+            <td>${bound}</td>
             <td>${HP.escapeHtml(s.status)}</td>
             <td>${s.closed ? "是" : "否"}</td>
             <td>${close}</td>

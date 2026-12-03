@@ -21,6 +21,7 @@
       <h1>场台总览</h1>
       <div class="hero-note" id="blurb">加载中…</div>
       <div class="grid four" id="stats"></div>
+      <p class="muted" id="inbox" style="margin-top:10px"></p>
     </div>
 
     <div class="grid two">
@@ -29,9 +30,10 @@
         <div id="handbook"></div>
       </div>
       <div class="card">
-        <h2>最近事件</h2>
+        <h2>操作审计（最近事件）</h2>
+        <p class="muted">跨群绑定在写库前拦截，拒写不留正式行；绑定令牌争用落败只记 lost 痕迹。可在明细列核对。</p>
         <table>
-          <thead><tr><th>时间</th><th>人</th><th>动作</th><th>对象</th></tr></thead>
+          <thead><tr><th>时间</th><th>人</th><th>动作</th><th>对象</th><th>明细</th></tr></thead>
           <tbody id="journal"></tbody>
         </table>
       </div>
@@ -62,12 +64,15 @@
             `<div class="card" style="margin:0"><div class="muted">${t}</div><div class="stat">${v}</div><div class="muted">${s}</div></div>`
         )
         .join("");
+      document.getElementById("inbox").textContent =
+        `在箱口径：${dash.yard.in_box_super_count} 个在箱继箱 · 在箱估蜜 ${dash.yard.in_box_nectar_est_kg} kg` +
+        `（摇取中/待归箱继箱不计入在箱群势，防群势假绿）`;
 
       const journal = await HP.api("/api/journal?limit=20");
       document.getElementById("journal").innerHTML = journal
         .map(
           (j) =>
-            `<tr><td>${HP.escapeHtml((j.created_at || "").slice(0, 19))}</td><td>${HP.escapeHtml(j.actor)}</td><td>${HP.escapeHtml(j.verb)}</td><td>${HP.escapeHtml(j.subject)}</td></tr>`
+            `<tr><td>${HP.escapeHtml((j.created_at || "").slice(0, 19))}</td><td>${HP.escapeHtml(j.actor)}</td><td>${HP.escapeHtml(j.verb)}</td><td>${HP.escapeHtml(j.subject)}</td><td class="muted">${HP.escapeHtml(j.payload || "")}</td></tr>`
         )
         .join("");
     }

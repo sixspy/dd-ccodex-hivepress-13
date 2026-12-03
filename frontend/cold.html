@@ -38,6 +38,7 @@
 
     <div class="card">
       <h2>冷位记录</h2>
+      <p class="muted">仅已封存桶批可入冷位；跨群绑定在开场闸即拦，冷位关联的桶批必来自真实同群场次。</p>
       <table>
         <thead><tr><th>桶</th><th>冷位</th><th>桶批</th><th>时间</th></tr></thead>
         <tbody id="placements"></tbody>
@@ -47,7 +48,7 @@
     <div class="card">
       <h2>出库扣余</h2>
       <table>
-        <thead><tr><th>单号</th><th>桶</th><th>证号</th><th>等级</th><th>公斤</th></tr></thead>
+        <thead><tr><th>单号</th><th>桶</th><th>证号</th><th>等级</th><th>公斤</th><th>桶余量</th></tr></thead>
         <tbody id="cuts"></tbody>
       </table>
     </div>
@@ -85,10 +86,11 @@
         )
         .join("");
       document.getElementById("cuts").innerHTML = cuts
-        .map(
-          (c) =>
-            `<tr><td>${HP.escapeHtml(c.cut_code)}</td><td>${HP.escapeHtml(c.drum_code)}</td><td>${HP.escapeHtml(c.ticket_code)}</td><td>${HP.escapeHtml(c.grade)}</td><td>${c.kg_out}</td></tr>`
-        )
+        .map((c) => {
+          const drum = drums.find((d) => d.id === c.drum_id);
+          const residual = drum ? drum.residual_kg : "-";
+          return `<tr><td>${HP.escapeHtml(c.cut_code)}</td><td>${HP.escapeHtml(c.drum_code)}</td><td>${HP.escapeHtml(c.ticket_code)}</td><td>${HP.escapeHtml(c.grade)}</td><td>${c.kg_out}</td><td>${residual}</td></tr>`;
+        })
         .join("");
     }
 

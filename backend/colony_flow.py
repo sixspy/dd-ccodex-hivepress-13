@@ -71,6 +71,27 @@ def list_supers(conn, colony_id: int | None = None) -> list[dict]:
     )
 
 
+def get_super(conn, super_id: int) -> dict | None:
+    return store.fetchone(conn, "SELECT * FROM supers WHERE id=?", (super_id,))
+
+
+def assert_super_belongs_to_colony(conn, super_id: int, colony_id: int) -> dict:
+    """群归属校验写口：继箱必须归属本蜂群，否则整笔拒写（甲写法）。"""
+    sp = get_super(conn, super_id)
+    if not sp or sp["colony_id"] != colony_id:
+        raise PolicyError(f"继箱 {super_id} 不属于该蜂群")
+    return sp
+
+
+def mark_super_extracting(conn, super_id: int, colony_id: int, now: str) -> None:
+    """继箱状态翻转收口到群势服务：翻转前再钉一次归属，他群继箱不得入本场次。"""
+    sp = assert_super_belongs_to_colony(conn, super_id, colony_id)
+    conn.execute(
+        "UPDATE supers SET status='摇取中', updated_at=? WHERE id=?",
+        (now, sp["id"]),
+    )
+
+
 def add_super(
     conn,
     *,
@@ -102,9 +123,14 @@ def yard_board(conn) -> dict:
     locked = sum(1 for c in colonies if c["locked"])
     supers = list_supers(conn)
     nectar = sum(float(s["nectar_est_kg"]) for s in supers)
+    # 在箱口径：摇取中/待归箱的继箱已离场作业，不得继续计入本群在箱群势，防群势假绿
+    in_box = [s for s in supers if s["status"] == "在箱"]
+    in_box_nectar = sum(float(s["nectar_est_kg"]) for s in in_box)
     return {
         "colony_count": len(colonies),
         "locked_count": locked,
         "super_count": len(supers),
         "nectar_est_kg": round(nectar, 2),
+        "in_box_super_count": len(in_box),
+        "in_box_nectar_est_kg": round(in_box_nectar, 2),
     }
